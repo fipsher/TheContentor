@@ -54,27 +54,25 @@ namespace TheContentor.Infrastructure.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
-                    b.Property<string>("BlobPath")
-                        .IsRequired()
-                        .HasMaxLength(500)
-                        .HasColumnType("character varying(500)");
-
-                    b.Property<TimeSpan>("Duration")
+                    b.Property<TimeSpan?>("Duration")
                         .HasColumnType("interval");
-
-                    b.Property<string>("FileName")
-                        .IsRequired()
-                        .HasMaxLength(255)
-                        .HasColumnType("character varying(255)");
 
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
 
                     b.Property<string>("Tags")
                         .IsRequired()
                         .HasColumnType("text");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("Name")
+                        .IsUnique();
 
                     b.ToTable("Assets");
                 });
@@ -234,6 +232,33 @@ namespace TheContentor.Infrastructure.Migrations
                     b.HasIndex("SourcePostId");
 
                     b.ToTable("VideoProjects");
+                });
+
+            modelBuilder.Entity("TheContentor.Domain.Entities.Asset", b =>
+                {
+                    b.OwnsOne("TheContentor.Domain.Entities.BlobPath", "BlobPath", b1 =>
+                        {
+                            b1.Property<Guid>("AssetId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<string>("AssetPath")
+                                .IsRequired()
+                                .HasColumnType("text");
+
+                            b1.Property<string>("ContainerName")
+                                .IsRequired()
+                                .HasColumnType("text");
+
+                            b1.HasKey("AssetId");
+
+                            b1.ToTable("Assets");
+
+                            b1.WithOwner()
+                                .HasForeignKey("AssetId");
+                        });
+
+                    b.Navigation("BlobPath")
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("TheContentor.Domain.Entities.ContentAnalysis", b =>
