@@ -109,25 +109,148 @@ namespace TheContentor.Infrastructure.Migrations
                     b.ToTable("ContentAnalyses");
                 });
 
+            modelBuilder.Entity("TheContentor.Domain.Entities.PostMetricSnapshot", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("CapturedUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("CommentCount")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Score")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("SourcePostId")
+                        .HasColumnType("uuid");
+
+                    b.Property<double?>("UpvoteRatio")
+                        .HasColumnType("double precision");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SourcePostId", "CapturedUtc")
+                        .IsUnique();
+
+                    b.ToTable("PostMetricSnapshots", (string)null);
+                });
+
+            modelBuilder.Entity("TheContentor.Domain.Entities.RedditPostData", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<int?>("AuthorCommentKarma")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset?>("AuthorCreatedUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("AuthorLinkKarma")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Domain")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<string>("FlairText")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<string>("FullName")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<bool>("IsArchived")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsAuthorDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsLocked")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsRemoved")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsSelfPost")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsStickied")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("LinkUrl")
+                        .HasMaxLength(1024)
+                        .HasColumnType("character varying(1024)");
+
+                    b.Property<string>("Permalink")
+                        .IsRequired()
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)");
+
+                    b.Property<string>("Subreddit")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<int?>("TotalAwardsReceived")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FullName")
+                        .IsUnique();
+
+                    b.HasIndex("Subreddit");
+
+                    b.ToTable("RedditPostData", (string)null);
+                });
+
             modelBuilder.Entity("TheContentor.Domain.Entities.SourceComment", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
-                    b.Property<string>("Author")
+                    b.Property<string>("AuthorName")
                         .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)");
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
 
-                    b.Property<string>("Body")
+                    b.Property<DateTimeOffset>("CreatedUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ExternalId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("MetadataJson")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("text")
+                        .HasDefaultValue("{}");
+
+                    b.Property<string>("ParentExternalId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("RawText")
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<bool>("IsIncluded")
-                        .HasColumnType("boolean");
-
-                    b.Property<int>("Order")
+                    b.Property<int>("Score")
                         .HasColumnType("integer");
 
                     b.Property<Guid>("SourcePostId")
@@ -135,9 +258,14 @@ namespace TheContentor.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("SourcePostId");
+                    b.HasIndex("CreatedUtc");
 
-                    b.ToTable("SourceComments");
+                    b.HasIndex("SourcePostId", "ExternalId")
+                        .IsUnique();
+
+                    b.HasIndex("SourcePostId", "Score");
+
+                    b.ToTable("SourceComments", (string)null);
                 });
 
             modelBuilder.Entity("TheContentor.Domain.Entities.SourcePost", b =>
@@ -146,33 +274,124 @@ namespace TheContentor.Infrastructure.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<string>("AuthorExternalId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("AuthorName")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<int>("CommentCount")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Community")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<string>("CommunityExternalId")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("ContentHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<DateTimeOffset>("CreatedUtc")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<string>("ExternalId")
                         .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)");
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("ExternalUrl")
+                        .IsRequired()
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)");
+
+                    b.Property<string>("Flairs")
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)");
+
+                    b.Property<DateTimeOffset>("IngestedUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsNsfw")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsSpoiler")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Language")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
+                    b.Property<DateTimeOffset?>("LastRefreshedUtc")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("MetadataJson")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("text")
+                        .HasDefaultValue("{}");
 
-                    b.Property<int>("Platform")
-                        .HasColumnType("integer");
+                    b.Property<string>("Platform")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<string>("RawHtml")
+                        .HasColumnType("text");
 
                     b.Property<string>("RawText")
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<int>("Status")
+                    b.Property<int>("Score")
                         .HasColumnType("integer");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<string>("StatusReason")
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)");
 
                     b.Property<string>("Title")
                         .IsRequired()
-                        .HasMaxLength(500)
-                        .HasColumnType("character varying(500)");
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)");
+
+                    b.Property<double?>("UpvoteRatio")
+                        .HasColumnType("double precision");
+
+                    b.Property<int>("WordCount")
+                        .HasColumnType("integer");
 
                     b.HasKey("Id");
 
-                    b.ToTable("SourcePosts");
+                    b.HasIndex("ContentHash");
+
+                    b.HasIndex("IngestedUtc");
+
+                    b.HasIndex("Status");
+
+                    b.HasIndex("Platform", "ExternalId")
+                        .IsUnique();
+
+                    b.HasIndex("Platform", "Community", "CreatedUtc");
+
+                    b.HasIndex("Platform", "Community", "Score", "CreatedUtc");
+
+                    b.ToTable("SourcePosts", (string)null);
                 });
 
             modelBuilder.Entity("TheContentor.Domain.Entities.VideoProject", b =>
@@ -280,6 +499,28 @@ namespace TheContentor.Infrastructure.Migrations
                     b.Navigation("SourcePost");
                 });
 
+            modelBuilder.Entity("TheContentor.Domain.Entities.PostMetricSnapshot", b =>
+                {
+                    b.HasOne("TheContentor.Domain.Entities.SourcePost", "SourcePost")
+                        .WithMany("MetricSnapshots")
+                        .HasForeignKey("SourcePostId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("SourcePost");
+                });
+
+            modelBuilder.Entity("TheContentor.Domain.Entities.RedditPostData", b =>
+                {
+                    b.HasOne("TheContentor.Domain.Entities.SourcePost", "SourcePost")
+                        .WithOne()
+                        .HasForeignKey("TheContentor.Domain.Entities.RedditPostData", "Id")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("SourcePost");
+                });
+
             modelBuilder.Entity("TheContentor.Domain.Entities.SourceComment", b =>
                 {
                     b.HasOne("TheContentor.Domain.Entities.SourcePost", "SourcePost")
@@ -313,6 +554,8 @@ namespace TheContentor.Infrastructure.Migrations
             modelBuilder.Entity("TheContentor.Domain.Entities.SourcePost", b =>
                 {
                     b.Navigation("Comments");
+
+                    b.Navigation("MetricSnapshots");
                 });
 #pragma warning restore 612, 618
         }
