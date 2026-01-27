@@ -160,6 +160,12 @@ namespace TheContentor.Infrastructure.Migrations
                         .HasMaxLength(512)
                         .HasColumnType("character varying(512)");
 
+                    b.Property<string>("TtsSettings")
+                        .HasColumnType("text");
+
+                    b.Property<int>("TtsStatus")
+                        .HasColumnType("integer");
+
                     b.HasKey("Id");
 
                     b.ToTable("ProcessedPosts", (string)null);
@@ -577,6 +583,31 @@ namespace TheContentor.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.OwnsOne("TheContentor.Domain.Entities.BlobPath", "DescriptionAudioBlobPath", b1 =>
+                        {
+                            b1.Property<Guid>("ProcessedPostId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<string>("AssetPath")
+                                .IsRequired()
+                                .HasColumnType("text")
+                                .HasColumnName("DescriptionAudioPath");
+
+                            b1.Property<string>("ContainerName")
+                                .IsRequired()
+                                .HasColumnType("text")
+                                .HasColumnName("DescriptionAudioContainer");
+
+                            b1.HasKey("ProcessedPostId");
+
+                            b1.ToTable("ProcessedPosts");
+
+                            b1.WithOwner()
+                                .HasForeignKey("ProcessedPostId");
+                        });
+
+                    b.Navigation("DescriptionAudioBlobPath");
+
                     b.Navigation("SourcePost");
                 });
 
@@ -587,6 +618,31 @@ namespace TheContentor.Infrastructure.Migrations
                         .HasForeignKey("ProcessedPostId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.OwnsOne("TheContentor.Domain.Entities.BlobPath", "AudioBlobPath", b1 =>
+                        {
+                            b1.Property<Guid>("ProcessedPostPartId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<string>("AssetPath")
+                                .IsRequired()
+                                .HasColumnType("text")
+                                .HasColumnName("AudioPath");
+
+                            b1.Property<string>("ContainerName")
+                                .IsRequired()
+                                .HasColumnType("text")
+                                .HasColumnName("AudioContainer");
+
+                            b1.HasKey("ProcessedPostPartId");
+
+                            b1.ToTable("ProcessedPostParts");
+
+                            b1.WithOwner()
+                                .HasForeignKey("ProcessedPostPartId");
+                        });
+
+                    b.Navigation("AudioBlobPath");
 
                     b.Navigation("ProcessedPost");
                 });
