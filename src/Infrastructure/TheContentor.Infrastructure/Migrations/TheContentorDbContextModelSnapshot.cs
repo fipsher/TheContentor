@@ -166,6 +166,12 @@ namespace TheContentor.Infrastructure.Migrations
                     b.Property<int>("TtsStatus")
                         .HasColumnType("integer");
 
+                    b.Property<string>("VideoSettings")
+                        .HasColumnType("text");
+
+                    b.Property<int>("VideoStatus")
+                        .HasColumnType("integer");
+
                     b.HasKey("Id");
 
                     b.ToTable("ProcessedPosts", (string)null);
@@ -606,9 +612,34 @@ namespace TheContentor.Infrastructure.Migrations
                                 .HasForeignKey("ProcessedPostId");
                         });
 
+                    b.OwnsOne("TheContentor.Domain.Entities.BlobPath", "VideoBlobPath", b1 =>
+                        {
+                            b1.Property<Guid>("ProcessedPostId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<string>("AssetPath")
+                                .IsRequired()
+                                .HasColumnType("text")
+                                .HasColumnName("VideoPath");
+
+                            b1.Property<string>("ContainerName")
+                                .IsRequired()
+                                .HasColumnType("text")
+                                .HasColumnName("VideoContainer");
+
+                            b1.HasKey("ProcessedPostId");
+
+                            b1.ToTable("ProcessedPosts");
+
+                            b1.WithOwner()
+                                .HasForeignKey("ProcessedPostId");
+                        });
+
                     b.Navigation("DescriptionAudioBlobPath");
 
                     b.Navigation("SourcePost");
+
+                    b.Navigation("VideoBlobPath");
                 });
 
             modelBuilder.Entity("TheContentor.Domain.Entities.ProcessedPostPart", b =>
@@ -642,9 +673,59 @@ namespace TheContentor.Infrastructure.Migrations
                                 .HasForeignKey("ProcessedPostPartId");
                         });
 
+                    b.OwnsOne("TheContentor.Domain.Entities.BlobPath", "SubtitleBlobPath", b1 =>
+                        {
+                            b1.Property<Guid>("ProcessedPostPartId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<string>("AssetPath")
+                                .IsRequired()
+                                .HasColumnType("text")
+                                .HasColumnName("SubtitlePath");
+
+                            b1.Property<string>("ContainerName")
+                                .IsRequired()
+                                .HasColumnType("text")
+                                .HasColumnName("SubtitleContainer");
+
+                            b1.HasKey("ProcessedPostPartId");
+
+                            b1.ToTable("ProcessedPostParts");
+
+                            b1.WithOwner()
+                                .HasForeignKey("ProcessedPostPartId");
+                        });
+
+                    b.OwnsOne("TheContentor.Domain.Entities.BlobPath", "VideoBlobPath", b1 =>
+                        {
+                            b1.Property<Guid>("ProcessedPostPartId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<string>("AssetPath")
+                                .IsRequired()
+                                .HasColumnType("text")
+                                .HasColumnName("VideoPath");
+
+                            b1.Property<string>("ContainerName")
+                                .IsRequired()
+                                .HasColumnType("text")
+                                .HasColumnName("VideoContainer");
+
+                            b1.HasKey("ProcessedPostPartId");
+
+                            b1.ToTable("ProcessedPostParts");
+
+                            b1.WithOwner()
+                                .HasForeignKey("ProcessedPostPartId");
+                        });
+
                     b.Navigation("AudioBlobPath");
 
                     b.Navigation("ProcessedPost");
+
+                    b.Navigation("SubtitleBlobPath");
+
+                    b.Navigation("VideoBlobPath");
                 });
 
             modelBuilder.Entity("TheContentor.Domain.Entities.RedditPostData", b =>
