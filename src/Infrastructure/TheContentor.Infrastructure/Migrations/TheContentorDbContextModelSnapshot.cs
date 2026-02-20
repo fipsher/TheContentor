@@ -69,6 +69,9 @@ namespace TheContentor.Infrastructure.Migrations
                     b.Property<string>("OriginalUrl")
                         .HasColumnType("text");
 
+                    b.Property<int?>("Quality")
+                        .HasColumnType("integer");
+
                     b.Property<string>("Tags")
                         .IsRequired()
                         .HasColumnType("text");
