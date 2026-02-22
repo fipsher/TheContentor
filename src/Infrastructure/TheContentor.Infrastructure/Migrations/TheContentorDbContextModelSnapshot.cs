@@ -23,32 +23,6 @@ namespace TheContentor.Infrastructure.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-            modelBuilder.Entity("TheContentor.Domain.Entities.AnalysisCriteria", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<int>("Engine")
-                        .HasColumnType("integer");
-
-                    b.Property<bool>("IsActive")
-                        .HasColumnType("boolean");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasMaxLength(200)
-                        .HasColumnType("character varying(200)");
-
-                    b.Property<string>("SystemPrompt")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("AnalysisCriteria");
-                });
-
             modelBuilder.Entity("TheContentor.Domain.Entities.Asset", b =>
                 {
                     b.Property<Guid>("Id")
@@ -88,38 +62,6 @@ namespace TheContentor.Infrastructure.Migrations
                         .IsUnique();
 
                     b.ToTable("Assets");
-                });
-
-            modelBuilder.Entity("TheContentor.Domain.Entities.ContentAnalysis", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<string>("AiReasoning")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<float>("AttractivenessScore")
-                        .HasColumnType("real");
-
-                    b.Property<Guid>("CriteriaId")
-                        .HasColumnType("uuid");
-
-                    b.PrimitiveCollection<string[]>("Labels")
-                        .IsRequired()
-                        .HasColumnType("text[]");
-
-                    b.Property<Guid>("SourcePostId")
-                        .HasColumnType("uuid");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("CriteriaId");
-
-                    b.HasIndex("SourcePostId");
-
-                    b.ToTable("ContentAnalyses");
                 });
 
             modelBuilder.Entity("TheContentor.Domain.Entities.PostMetricSnapshot", b =>
@@ -594,25 +536,6 @@ namespace TheContentor.Infrastructure.Migrations
 
                     b.Navigation("BlobPath")
                         .IsRequired();
-                });
-
-            modelBuilder.Entity("TheContentor.Domain.Entities.ContentAnalysis", b =>
-                {
-                    b.HasOne("TheContentor.Domain.Entities.AnalysisCriteria", "Criteria")
-                        .WithMany()
-                        .HasForeignKey("CriteriaId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("TheContentor.Domain.Entities.SourcePost", "SourcePost")
-                        .WithMany()
-                        .HasForeignKey("SourcePostId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Criteria");
-
-                    b.Navigation("SourcePost");
                 });
 
             modelBuilder.Entity("TheContentor.Domain.Entities.PostMetricSnapshot", b =>
