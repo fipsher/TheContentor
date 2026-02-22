@@ -304,6 +304,31 @@ namespace TheContentor.Infrastructure.Migrations
                     b.ToTable("RedditPostData", (string)null);
                 });
 
+            modelBuilder.Entity("TheContentor.Domain.Entities.ScheduledPost", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("CreatedUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateOnly>("ScheduledDate")
+                        .HasColumnType("date");
+
+                    b.Property<Guid>("SourcePostId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ScheduledDate");
+
+                    b.HasIndex("SourcePostId")
+                        .IsUnique();
+
+                    b.ToTable("ScheduledPosts", (string)null);
+                });
+
             modelBuilder.Entity("TheContentor.Domain.Entities.SourceComment", b =>
                 {
                     b.Property<Guid>("Id")
@@ -753,6 +778,17 @@ namespace TheContentor.Infrastructure.Migrations
                     b.HasOne("TheContentor.Domain.Entities.SourcePost", "SourcePost")
                         .WithOne()
                         .HasForeignKey("TheContentor.Domain.Entities.RedditPostData", "Id")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("SourcePost");
+                });
+
+            modelBuilder.Entity("TheContentor.Domain.Entities.ScheduledPost", b =>
+                {
+                    b.HasOne("TheContentor.Domain.Entities.SourcePost", "SourcePost")
+                        .WithMany()
+                        .HasForeignKey("SourcePostId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
