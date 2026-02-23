@@ -29,6 +29,9 @@ namespace TheContentor.Infrastructure.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<int?>("ContentTag")
+                        .HasColumnType("integer");
+
                     b.Property<TimeSpan?>("Duration")
                         .HasColumnType("interval");
 
@@ -46,8 +49,7 @@ namespace TheContentor.Infrastructure.Migrations
                     b.Property<int?>("Quality")
                         .HasColumnType("integer");
 
-                    b.Property<string>("Tags")
-                        .IsRequired()
+                    b.Property<string>("ThumbnailPath")
                         .HasColumnType("text");
 
                     b.Property<string>("Title")
